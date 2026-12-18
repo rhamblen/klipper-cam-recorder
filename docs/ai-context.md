@@ -27,7 +27,9 @@ a library. Owner: rhamblen. Public repo.
 
 | Thing | Where |
 |---|---|
-| App code | `docker/app/` (FastAPI). Entry `app.main:app`, port 8080 |
+| App code | `docker/app/` (FastAPI). Entry `app.main:app`, port 8080. `moonraker.py` watcher → `recorder.py` state machine → `ffmpeg.py`; `db.py` SQLite |
+| API | `GET /api/status`, `POST /api/record/{start,pause,resume,stop}`, `GET /api/recordings`, `GET /recordings/{id}/video`, `/thumb` |
+| Files | segments `/recordings/.work/<id>/seg-NNN.mkv` → `/recordings/YYYY-MM-DD_HHMM_<name>.mp4`; db `/config/recordings.db`; thumbs `/config/thumbs/<id>.jpg` |
 | Version | `docker/app/__init__.py` `__version__` (footer); `tests/test_version.py` checks CHANGELOG |
 | Settings | env vars, read in `docker/app/config.py`: `MOONRAKER_URL`, `STREAM_URL`, `SNAPSHOT_URL`, `CR_DATA_DIR` (/config), `CR_RECORDINGS_DIR` (/recordings), `APP_BUILD` |
 | Image | `ghcr.io/rhamblen/klipper-cam-recorder` (`:latest`, `:sha-xxxxxxx`, `:X.Y.Z`) |
@@ -50,7 +52,7 @@ a library. Owner: rhamblen. Public repo.
 | Phase | Status | Log |
 |---|---|---|
 | 0 Repo, CI, deploy | ☑ | [phase-0](phases/phase-0-repo-ci-deploy.md) |
-| 1 Recorder | ☐ | — |
+| 1 Recorder | ◐ | — |
 | 2 Web page | ☐ | — |
 | 3 Klipper control | ☐ | — |
 | 4 Extras | ☐ | — |

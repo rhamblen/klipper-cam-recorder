@@ -32,7 +32,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - run: pytest -q
+      # Real ffmpeg for tests/test_ffmpeg_integration.py (recording, join, lost stream)
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pytest -q -rs
 
   publish:
     needs: test
