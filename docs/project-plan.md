@@ -6,7 +6,7 @@
 |---|---|---|
 | 0 · Repo, CI, deploy | — | ☑ done 2026-12-18 ([log](phases/phase-0-repo-ci-deploy.md)) |
 | 1 · Recorder | 0.1.0 | ☑ done 2026-12-18 ([log](phases/phase-1-recorder.md)) |
-| 2 · Web page | 0.2.0 | ☐ |
+| 2 · Web page | 0.2.0 | ◐ in progress |
 | 3 · Klipper control | 0.3.0 | ☐ |
 | 4 · Optional extras | 0.4.0+ | ☐ |
 
@@ -83,4 +83,4 @@
 | ~~Frame rate~~ | Decided: native (~11.4 fps measured), wall-clock timestamps, VFR | done |
 | ~~Keep segments after joining?~~ | Decided: no (kept only if the join fails) | done |
 | ~~When does an auto recording start?~~ | Decided: first extrusion (`CR_START_AT`) | done |
-| Retention default | 30 days or 50 GB, whichever first | Phase 2 |
+| ~~Retention default~~ | Decided: off until set in Settings (auto-deleting footage nobody asked to delete would surprise); ★ Keep exempts a recording | done |

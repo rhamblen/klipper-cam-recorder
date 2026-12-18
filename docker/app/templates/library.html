@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Library · Klipper cam recorder{% endblock %}
+{% block content %}
+<h1>Library</h1>
+<p class="muted">
+  {{ usage.count }} recording{{ '' if usage.count == 1 else 's' }} ·
+  {{ usage.seconds | dur }} of footage · {{ usage.bytes | size }}
+  {% if usage.disk_free %} · {{ usage.disk_free | size }} free{% endif %}
+</p>
+
+{% if not rows %}
+<div class="card placeholder">No recordings yet. Every print is recorded from its first layer.</div>
+{% else %}
+<div class="grid">
+  {% for r in rows %}
+  <a class="tile" href="/library/{{ r.id }}">
+    <div class="thumb">
+      {% if r.thumb_path %}
+      <img src="/recordings/{{ r.id }}/thumb" alt="" loading="lazy">
+      {% else %}
+      <div class="thumb-empty">{{ r.status }}</div>
+      {% endif %}
+      {% if r.duration_s %}<span class="dur">{{ r.duration_s | dur }}</span>{% endif %}
+      {% if r.keep %}<span class="kept" title="Kept: never removed by retention">★</span>{% endif %}
+    </div>
+    <div class="tile-body">
+      <div class="tile-title" title="{{ r.title }}">{{ r.title | pretty }}</div>
+      <div class="tile-meta">
+        <span>{{ r.started_at | dt }}</span>
+        <span class="badge small {{ r.outcome or r.status }}">{{ r.outcome if r.status == 'ready' else r.status }}</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

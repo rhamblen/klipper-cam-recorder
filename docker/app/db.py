@@ -25,9 +25,17 @@ CREATE TABLE IF NOT EXISTS recordings (
     video_path   TEXT,
     thumb_path   TEXT,
     work_dir     TEXT,
-    error        TEXT
+    error        TEXT,
+    keep         INTEGER NOT NULL DEFAULT 0  -- 1 = never removed by retention
+);
+CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 """
+
+# Columns added after a table may already exist on a server: (name, definition)
+MIGRATIONS = [("keep", "INTEGER NOT NULL DEFAULT 0")]
 
 UNFINISHED = ("recording", "paused", "finalising")
 
@@ -41,6 +49,10 @@ class DB:
         with self._lock:
             self._con.execute("PRAGMA journal_mode=WAL")
             self._con.executescript(SCHEMA)
+            have = {r[1] for r in self._con.execute("PRAGMA table_info(recordings)")}
+            for name, definition in MIGRATIONS:
+                if name not in have:
+                    self._con.execute(f"ALTER TABLE recordings ADD COLUMN {name} {definition}")
 
     def create(self, *, title: str, gcode_file: str | None, trigger: str,
                print_linked: bool, work_dir: str) -> int:
@@ -72,6 +84,31 @@ class DB:
                 "SELECT * FROM recordings ORDER BY started_at DESC LIMIT ?", (limit,)
             ).fetchall()
         return [dict(r) for r in rows]
+
+    def delete(self, rec_id: int) -> None:
+        with self._lock:
+            self._con.execute("DELETE FROM recordings WHERE id = ?", (rec_id,))
+
+    def ready_oldest_first(self) -> list[dict]:
+        with self._lock:
+            rows = self._con.execute(
+                "SELECT * FROM recordings WHERE status IN ('ready', 'error')"
+                " ORDER BY started_at"
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_setting(self, key: str, default: str = "") -> str:
+        with self._lock:
+            row = self._con.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+        return row[0] if row else default
+
+    def set_setting(self, key: str, value: str) -> None:
+        with self._lock:
+            self._con.execute(
+                "INSERT INTO settings (key, value) VALUES (?, ?)"
+                " ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                (key, value),
+            )
 
     def unfinished(self) -> list[dict]:
         with self._lock:

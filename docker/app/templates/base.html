@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Klipper cam recorder{% endblock %}</title>
   <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">🎥 Klipper&nbsp;cam&nbsp;recorder</div>
     <nav>
       <a href="/" class="{{ 'on' if active == 'live' }}">Live</a>
-      {# Library and Settings arrive in Phase 2 #}
-      <span class="nav-soon" title="Phase 2">Library</span>
-      <span class="nav-soon" title="Phase 2">Settings</span>
+      <a href="/library" class="{{ 'on' if active == 'library' }}">Library</a>
+      <a href="/settings" class="{{ 'on' if active == 'settings' }}">Settings</a>
     </nav>
   </header>
   <main>

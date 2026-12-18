@@ -69,3 +69,73 @@ def test_blank_camera_urls_fall_back_to_defaults(monkeypatch):
 
 def test_static_css_served(client):
     assert client.get("/static/styles.css").status_code == 200
+
+
+def _add_ready(client, title="benchy", keep=False):
+    """A finished recording with real files, straight into the app's database."""
+    db = client.app.state.db
+    d = os.environ["CR_DATA_DIR"]
+    rid = db.create(title=title, gcode_file=f"{title}.gcode", trigger="auto",
+                    print_linked=True, work_dir="")
+    video = os.path.join(d, f"3dprint-{rid}.mp4")
+    thumb = os.path.join(d, f"{rid}.jpg")
+    open(video, "wb").write(b"\0" * 2048)
+    open(thumb, "wb").write(b"\xff\xd8\xff")
+    db.update(rid, status="ready", outcome="complete", duration_s=672, size_bytes=2048,
+              video_path=video, thumb_path=thumb, segments=3, keep=int(keep))
+    return rid
+
+
+def test_pages_render(client):
+    rid = _add_ready(client)
+    lib = client.get("/library")
+    assert lib.status_code == 200 and "benchy" in lib.text and "11:12" in lib.text
+    page = client.get(f"/library/{rid}")
+    assert page.status_code == 200
+    assert f'src="/recordings/{rid}/video"' in page.text and "Download" in page.text
+    assert client.get("/library/99999").status_code == 404
+    s = client.get("/settings")
+    assert s.status_code == 200 and 'id="days"' in s.text
+    assert client.get("/static/app.js").status_code == 200
+
+
+def test_video_inline_for_playback_attachment_for_download(client):
+    rid = _add_ready(client)
+    inline = client.get(f"/recordings/{rid}/video")
+    assert inline.status_code == 200
+    assert inline.headers["content-disposition"].startswith("inline")
+    dl = client.get(f"/recordings/{rid}/video?download=1")
+    assert dl.headers["content-disposition"].startswith("attachment")
+    part = client.get(f"/recordings/{rid}/video", headers={"Range": "bytes=0-99"})
+    assert part.status_code == 206
+
+
+def test_keep_and_delete_api(client):
+    rid = _add_ready(client)
+    assert client.put(f"/api/recordings/{rid}/keep", json={"keep": True}).json()["keep"] is True
+    assert client.app.state.db.get(rid)["keep"] == 1
+    assert client.delete(f"/api/recordings/{rid}").json() == {"deleted": rid}
+    assert client.delete(f"/api/recordings/{rid}").status_code == 404
+    assert client.put(f"/api/recordings/{rid}/keep", json={"keep": True}).status_code == 404
+
+
+def test_delete_refused_while_recording(client):
+    db = client.app.state.db
+    rid = db.create(title="live", gcode_file=None, trigger="manual", print_linked=False, work_dir="")
+    assert client.delete(f"/api/recordings/{rid}").status_code == 409
+    db.update(rid, status="error")
+
+
+def test_retention_settings_api(client):
+    r = client.put("/api/settings/retention", json={"days": 30, "gb": 50})
+    assert r.status_code == 200 and r.json()["days"] == 30 and r.json()["gb"] == 50
+    assert client.put("/api/settings/retention", json={"days": -1, "gb": 0}).status_code == 422
+    client.put("/api/settings/retention", json={"days": 0, "gb": 0})
+
+
+def test_display_filters():
+    from app.main import fmt_duration, fmt_size
+
+    assert fmt_duration(79.4) == "1:19" and fmt_duration(3725) == "1:02:05"
+    assert fmt_duration(None) == "—"
+    assert fmt_size(55528078) == "53.0 MB" and fmt_size(2 * 1024 ** 3) == "2.0 GB"

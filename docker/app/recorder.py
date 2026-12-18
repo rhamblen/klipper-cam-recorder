@@ -90,6 +90,17 @@ def title_for(gcode_file: str | None) -> str:
     return base.rsplit(".", 1)[0] if base.lower().endswith(".gcode") else base
 
 
+# PrusaSlicer's default output name ends "_<time>_<layer>mm_<temp>C_<material>_<printer>",
+# e.g. "Single_Layer_Disc_53s_0.20mm_205C_PLA_ENDER3BLTOUCH"
+SLICER_SUFFIX = re.compile(r"_(?:\d+[dhms])+_\d+(?:\.\d+)?mm_.*$")
+
+
+def display_title(title: str) -> str:
+    """The part's name for display: slicer suffix and underscores removed."""
+    short = SLICER_SUFFIX.sub("", title).replace("_", " ").strip()
+    return short or title
+
+
 def safe_name(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", text).strip("._")[:80] or "recording"
 
@@ -104,6 +115,7 @@ class Recorder:
         tools: ModuleType = ffmpeg_tools,
         retry_delays: tuple[float, ...] = RETRY_DELAYS,
         start_at: str = "extrusion",
+        on_ready: Callable[[], None] | None = None,
     ):
         self.db = db
         self.recordings_dir = recordings_dir
@@ -112,6 +124,7 @@ class Recorder:
         self.tools = tools
         self.retry_delays = retry_delays
         self.start_at = start_at
+        self.on_ready = on_ready  # called after each recording is ready (retention)
         self.waiting = False  # a print is running but hasn't extruded yet
         self.session: Session | None = None
         self.suppressed = False
@@ -397,6 +410,8 @@ class Recorder:
             )
             shutil.rmtree(work_dir, ignore_errors=True)
             log.info("recording %s ready: %s", rec_id, out)
+            if self.on_ready:
+                self.on_ready()
         except asyncio.CancelledError:
             raise  # shutdown: left as "finalising", redone on next start
         except Exception as e:  # noqa: BLE001
@@ -412,6 +427,7 @@ class Recorder:
             "session": None if not s else {
                 "id": s.id,
                 "title": s.title,
+                "display_title": display_title(s.title),
                 "gcode_file": s.gcode_file,
                 "trigger": s.trigger,
                 "print_linked": s.print_linked,

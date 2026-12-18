@@ -32,6 +32,23 @@ All notable changes to this project are documented here. The format follows
     the job ran 701 s, of which only 260 s was printing — heating, homing and meshing came
     first. The recorder shows `waiting` meanwhile. `CR_START_AT=job` restores the old start.
   - The once-a-minute health check no longer fills the container log.
+- **Phase 2 — web page.**
+  - **Live:** camera stream, state badge (idle / waiting for the first layer / recording /
+    paused), Start/Pause/Resume/Stop, current recording, elapsed time, pieces and gaps,
+    printer state and the last problem. Refreshes every 2 s.
+  - **Library:** thumbnail grid with length, date and outcome; total footage, size and free
+    disk. Two tiles per row on a phone.
+  - **Recording page:** in-browser player with 1×/2×/5×/10×/16× speed, details, Download,
+    ★ Keep and Delete (with confirmation).
+  - **Settings:** clean-up by age (days) and/or library size (GB), applied after every
+    recording, hourly and on save. Off until set. Kept recordings and anything still
+    recording are never removed. Shows the `.env` settings in force.
+  - Names are shown without PrusaSlicer's suffix (`Single_Layer_Disc_53s_0.20mm_205C_PLA_…`
+    shows as "Single Layer Disc"); the full G-code name stays on the recording page.
+  - API: `DELETE /api/recordings/{id}`, `PUT /api/recordings/{id}/keep`,
+    `PUT /api/settings/retention`; video is served inline for playback and as an attachment
+    with `?download=1`.
+  - Database: `settings` table and a `keep` column, added to an existing database on start.
 - Tests for the state machine, the Moonraker messages and real ffmpeg (a fake MJPEG camera
   over HTTP: two segments joined, and a lost stream). CI installs ffmpeg to run them.
 

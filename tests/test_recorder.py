@@ -333,3 +333,15 @@ def test_no_footage_is_an_error_not_a_crash(tmp_path):
         assert row["status"] == "error" and "no footage" in row["error"]
 
     run(scenario())
+
+
+def test_display_title_strips_the_slicer_suffix():
+    from app.recorder import display_title
+
+    assert display_title("Single_Layer_Disc_53s_0.20mm_205C_PLA_ENDER3BLTOUCH") == "Single Layer Disc"
+    assert display_title("7 disk level test_4m_0.20mm_205C_PLA_ENDER3BLTOUCH") == "7 disk level test"
+    assert display_title("nozzle_camera_mount_camera_arm_48m_0.20mm_205C_PLA_ENDER3BLTOUCH") == \
+        "nozzle camera mount camera arm"
+    assert display_title("big_part_1h23m_0.28mm_215C_PETG_ENDER3") == "big part"
+    assert display_title("Manual 2026-12-18 15:53") == "Manual 2026-12-18 15:53"
+    assert display_title("plain") == "plain"

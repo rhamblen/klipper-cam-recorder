@@ -28,7 +28,9 @@ a library. Owner: rhamblen. Public repo.
 | Thing | Where |
 |---|---|
 | App code | `docker/app/` (FastAPI). Entry `app.main:app`, port 8080. `moonraker.py` watcher → `recorder.py` state machine → `ffmpeg.py`; `db.py` SQLite |
-| API | `GET /api/status`, `POST /api/record/{start,pause,resume,stop}`, `GET /api/recordings`, `GET /recordings/{id}/video`, `/thumb` |
+| Pages | `/` Live, `/library`, `/library/{id}` player, `/settings`. Plain JS in `static/app.js` (no framework, no build) |
+| API | `GET /api/status`, `POST /api/record/{start,pause,resume,stop}`, `GET /api/recordings`, `DELETE /api/recordings/{id}`, `PUT /api/recordings/{id}/keep`, `PUT /api/settings/retention`, `GET /recordings/{id}/video[?download=1]`, `/thumb` |
+| Library | `library.py`: delete, retention (settings table keys `retention_days`, `retention_gb`; off by default), usage |
 | Files | segments `/recordings/.work/<id>/seg-NNN.mkv` → `/recordings/3dprint-YYMMDD-HHMM.mp4` (start time; `-2` if taken); db `/config/recordings.db`; thumbs `/config/thumbs/<id>.jpg` |
 | Version | `docker/app/__init__.py` `__version__` (footer); `tests/test_version.py` checks CHANGELOG |
 | Settings | env vars, read in `docker/app/config.py`: `MOONRAKER_URL`, `STREAM_URL`, `SNAPSHOT_URL`, `CR_DATA_DIR` (/config), `CR_RECORDINGS_DIR` (/recordings), `APP_BUILD` |
@@ -56,7 +58,7 @@ a library. Owner: rhamblen. Public repo.
 |---|---|---|
 | 0 Repo, CI, deploy | ☑ | [phase-0](phases/phase-0-repo-ci-deploy.md) |
 | 1 Recorder | ☑ | [phase-1](phases/phase-1-recorder.md) |
-| 2 Web page | ☐ | — |
+| 2 Web page | ◐ | — |
 | 3 Klipper control | ☐ | — |
 | 4 Extras | ☐ | — |
 

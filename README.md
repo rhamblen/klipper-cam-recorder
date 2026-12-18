@@ -15,7 +15,7 @@ A sped-up copy can always be made afterwards.
 |---|---|---|
 | 0 | Repo, CI-published image, `/health`, live view page | ☑ |
 | 1 | Records automatically from Moonraker's print state, from the first extrusion; pause cuts the recording, the pieces are joined into one MP4 per print | ☑ |
-| 2 | Web page: live view, Start/Pause/Stop, library with playback, download, delete, retention | ☐ |
+| 2 | Web page: live view, Start/Pause/Stop, library with playback, download, delete, retention | ◐ |
 | 3 | `CAMREC` Klipper macro to control recording from the console, macros or Mainsail buttons | ☐ |
 | 4 | Optional: second camera, sped-up exports, remote access with login | ☐ |
 

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ r.title | pretty }} · Klipper cam recorder{% endblock %}
+{% block content %}
+<p><a href="/library" class="muted">← Library</a></p>
+<h1 class="wrap">{{ r.title | pretty }}</h1>
+<p class="muted">{{ r.started_at | dt }}</p>
+
+{% if r.status == 'ready' and r.filename %}
+<div class="card live">
+  <video id="player" class="stream" controls preload="metadata"
+         src="/recordings/{{ r.id }}/video"
+         {% if r.thumb_path %}poster="/recordings/{{ r.id }}/thumb"{% endif %}></video>
+</div>
+<div class="card">
+  <div class="controls">
+    <span class="muted">Speed</span>
+    {% for s in [1, 2, 5, 10, 16] %}
+    <button class="speed{{ ' on' if s == 1 }}" data-speed="{{ s }}">{{ s }}×</button>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="card placeholder">
+  {% if r.status in ['recording', 'paused', 'finalising'] %}
+    Still {{ r.status }} — it will be playable here once the print ends.
+  {% else %}
+    No video: {{ r.error or r.status }}
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <dl class="facts">
+    <dt>Outcome</dt><dd><span class="badge small {{ r.outcome or r.status }}">{{ r.outcome or r.status }}</span></dd>
+    <dt>Length</dt><dd>{{ r.duration_s | dur }}</dd>
+    <dt>Size</dt><dd>{{ r.size_bytes | size }}</dd>
+    <dt>G-code</dt><dd class="wrap">{{ r.gcode_file or '— (manual)' }}</dd>
+    <dt>Started by</dt><dd>{{ 'the print' if r.trigger == 'auto' else 'hand' }}</dd>
+    <dt>Pieces / gaps</dt><dd>{{ r.segments }} / {{ r.gaps }}{% if r.gaps %} <span class="muted">(camera dropped out)</span>{% endif %}</dd>
+    {% if r.filename %}<dt>File</dt><dd class="wrap">{{ r.filename }}</dd>{% endif %}
+  </dl>
+</div>
+
+<div class="card">
+  <div class="controls">
+    {% if r.status == 'ready' and r.filename %}
+    <a class="button" href="/recordings/{{ r.id }}/video?download=1">⤓ Download</a>
+    {% endif %}
+    <button id="keep" data-id="{{ r.id }}" data-keep="{{ 1 if r.keep else 0 }}">
+      {{ '★ Kept' if r.keep else '☆ Keep' }}
+    </button>
+    {% if r.status in ['ready', 'error'] %}
+    <button id="delete" class="danger" data-id="{{ r.id }}" data-title="{{ r.title | pretty }}">🗑 Delete</button>
+    {% endif %}
+    <span id="msg" class="muted"></span>
+  </div>
+  <p class="muted small">“Keep” protects it from automatic clean-up in Settings.</p>
+</div>
+{% endblock %}
