@@ -5,7 +5,7 @@
 | Phase | Version | Status |
 |---|---|---|
 | 0 · Repo, CI, deploy | — | ☑ done 2026-12-18 ([log](phases/phase-0-repo-ci-deploy.md)) |
-| 1 · Recorder | 0.1.0 | ◐ in progress |
+| 1 · Recorder | 0.1.0 | ☑ done 2026-12-18 ([log](phases/phase-1-recorder.md)) |
 | 2 · Web page | 0.2.0 | ☐ |
 | 3 · Klipper control | 0.3.0 | ☐ |
 | 4 · Optional extras | 0.4.0+ | ☐ |
@@ -79,7 +79,8 @@
 | Decision | Default | Decide by |
 |---|---|---|
 | ~~br0 static IP and MAC~~ | Decided: UR3 app block, MAC per the `02:<server>:<GPUs>:<name>` scheme (values in the server's `.env`) | done |
-| Record during a pause? | No — cut it (ADR 0003) | Phase 1 |
-| Frame rate | the camera's native rate, no resample | Phase 1, after measuring |
-| Keep segments after joining? | No | Phase 1 |
+| ~~Record during a pause?~~ | Decided: no, cut it (ADR 0003) | done |
+| ~~Frame rate~~ | Decided: native (~11.4 fps measured), wall-clock timestamps, VFR | done |
+| ~~Keep segments after joining?~~ | Decided: no (kept only if the join fails) | done |
+| ~~When does an auto recording start?~~ | Decided: first extrusion (`CR_START_AT`) | done |
 | Retention default | 30 days or 50 GB, whichever first | Phase 2 |
