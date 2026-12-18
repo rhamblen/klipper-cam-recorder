@@ -125,6 +125,55 @@ def test_two_prints_in_the_same_minute_get_distinct_files(tmp_path):
     run(scenario())
 
 
+def test_waits_for_first_extrusion_before_recording(tmp_path):
+    async def scenario():
+        rec, db, segs = make(tmp_path)
+        await rec.on_print_state("printing", "a.gcode", extruded=False)  # heating, meshing
+        assert rec.status()["state"] == "waiting" and segs == []
+        await rec.on_print_state("paused", "a.gcode", extruded=False)  # paused while heating
+        assert rec.status()["state"] == "idle" and segs == []
+        await rec.on_print_state("printing", "a.gcode", extruded=True)  # prime line
+        assert rec.status()["state"] == "recording" and len(segs) == 1
+        await rec.on_print_state("complete", "a.gcode", extruded=True)
+        await settle(rec)
+        assert db.list()[0]["status"] == "ready"
+
+    run(scenario())
+
+
+def test_job_ending_before_extrusion_records_nothing(tmp_path):
+    async def scenario():
+        rec, db, segs = make(tmp_path)
+        await rec.on_print_state("printing", "a.gcode", extruded=False)
+        await rec.on_print_state("cancelled", "a.gcode", extruded=False)
+        await settle(rec)
+        assert segs == [] and db.list() == [] and rec.status()["state"] == "idle"
+
+    run(scenario())
+
+
+def test_start_at_job_records_the_warm_up_too(tmp_path):
+    async def scenario():
+        rec, _, segs = make(tmp_path, start_at="job")
+        await rec.on_print_state("printing", "a.gcode", extruded=False)
+        assert rec.status()["state"] == "recording" and len(segs) == 1
+
+    run(scenario())
+
+
+def test_manual_start_while_waiting_records_straight_away(tmp_path):
+    async def scenario():
+        rec, _, segs = make(tmp_path)
+        await rec.on_print_state("printing", "a.gcode", extruded=False)
+        await rec.manual("start")
+        s = rec.status()
+        assert s["state"] == "recording" and s["session"]["print_linked"] and len(segs) == 1
+        await rec.on_print_state("printing", "a.gcode", extruded=True)
+        assert len(segs) == 1  # the same recording carries on
+
+    run(scenario())
+
+
 def test_repeated_state_updates_are_harmless(tmp_path):
     async def scenario():
         rec, db, segs = make(tmp_path)

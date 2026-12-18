@@ -27,6 +27,11 @@ All notable changes to this project are documented here. The format follows
     `GET /recordings/{id}/video` and `/thumb`; `GET /api/status`.
   - `/health` also reports the recorder state and the Moonraker websocket.
   - Settings `CR_CRF` (default 23) and `CR_PRESET` (default `veryfast`).
+  - Automatic recordings start at the print's **first extrusion** (Klipper's
+    `print_stats.filament_used` leaving 0), not when the job starts: on the first real print
+    the job ran 701 s, of which only 260 s was printing — heating, homing and meshing came
+    first. The recorder shows `waiting` meanwhile. `CR_START_AT=job` restores the old start.
+  - The once-a-minute health check no longer fills the container log.
 - Tests for the state machine, the Moonraker messages and real ffmpeg (a fake MJPEG camera
   over HTTP: two segments joined, and a lost stream). CI installs ffmpeg to run them.
 

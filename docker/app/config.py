@@ -35,6 +35,8 @@ class Settings:
     preset: str
     # Stamped by CI (the git commit the image was built from); blank for local runs.
     app_build: str
+    # When an automatic recording starts: "extrusion" (first extrusion, default) or "job"
+    start_at: str
     # Off in tests: don't connect to Moonraker or start background tasks
     autostart: bool
 
@@ -58,5 +60,6 @@ def load() -> Settings:
         crf=_int("CR_CRF", 23),
         preset=_env("CR_PRESET", "veryfast"),
         app_build=_env("APP_BUILD")[:7],
+        start_at="job" if _env("CR_START_AT", "extrusion").lower() == "job" else "extrusion",
         autostart=_env("CR_AUTOSTART", "1") not in ("0", "false", "no"),
     )

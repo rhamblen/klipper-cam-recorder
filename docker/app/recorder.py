@@ -10,7 +10,10 @@ Inputs come from two places, and both go through one lock so they can't interlea
 - manual commands (`manual`, from the API; later the Klipper CAMREC macro).
 
 Rules:
-- A print starting records; a printer pause pauses; complete/cancelled/error ends it.
+- A print starting records, from its first extrusion by default (`start_at="extrusion"`):
+  Klipper reports "printing" from the start of the job, minutes before the first layer
+  while it heats, homes and meshes. `start_at="job"` records all of that too.
+- a printer pause pauses; complete/cancelled/error ends it.
 - Each run of recording is one segment (one ffmpeg). Pause or a lost stream ends a segment;
   the next one starts on resume or when the stream returns (ADR 0003).
 - A manual pause holds through printer pauses and resumes until manually resumed.
@@ -100,6 +103,7 @@ class Recorder:
         segment_factory: SegmentFactory,
         tools: ModuleType = ffmpeg_tools,
         retry_delays: tuple[float, ...] = RETRY_DELAYS,
+        start_at: str = "extrusion",
     ):
         self.db = db
         self.recordings_dir = recordings_dir
@@ -107,6 +111,8 @@ class Recorder:
         self.segment_factory = segment_factory
         self.tools = tools
         self.retry_delays = retry_delays
+        self.start_at = start_at
+        self.waiting = False  # a print is running but hasn't extruded yet
         self.session: Session | None = None
         self.suppressed = False
         self.printer_state: str | None = None
@@ -147,16 +153,23 @@ class Recorder:
 
     # ---------------------------------------------------------------- inputs
 
-    async def on_print_state(self, state: str | None, filename: str | None) -> None:
+    async def on_print_state(
+        self, state: str | None, filename: str | None, extruded: bool = True
+    ) -> None:
         async with self._lock:
             self.printer_state, self.printer_file = state, filename or None
             await self._resolve_orphans(state, filename)
             s = self.session
+            self.waiting = False
 
             if state == PRINTING:
                 if s is None:
-                    if not self.suppressed:
-                        await self._start(title_for(filename), filename, "auto", linked=True)
+                    if self.suppressed:
+                        return
+                    if self.start_at == "extrusion" and not extruded:
+                        self.waiting = True  # heating / homing / meshing
+                        return
+                    await self._start(title_for(filename), filename, "auto", linked=True)
                     return
                 if not s.print_linked:
                     self._link(s, filename)
@@ -395,7 +408,7 @@ class Recorder:
     def status(self) -> dict:
         s = self.session
         return {
-            "state": s.state if s else "idle",
+            "state": s.state if s else ("waiting" if self.waiting else "idle"),
             "session": None if not s else {
                 "id": s.id,
                 "title": s.title,
@@ -411,6 +424,7 @@ class Recorder:
             },
             "printer": {"state": self.printer_state, "file": self.printer_file},
             "auto_suppressed": self.suppressed,
+            "start_at": self.start_at,
             "finalising": len(self.finalising),
             "last_error": self.last_error,
         }

@@ -38,6 +38,8 @@ services:
       # Blank = <MOONRAKER_URL>/webcam2/?action=stream and ?action=snapshot
       STREAM_URL: ${STREAM_URL:-}
       SNAPSHOT_URL: ${SNAPSHOT_URL:-}
+      # extrusion (default: skip heating/homing/meshing) or job
+      CR_START_AT: ${CR_START_AT:-extrusion}
       TZ: ${TZ:-Europe/London}
     volumes:
       - ${CONFIG_DIR:-/mnt/user/appdata/klipper-cam-recorder/config}:/config

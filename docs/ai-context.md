@@ -46,6 +46,9 @@ a library. Owner: rhamblen. Public repo.
 - Console lines arrive as `notify_gcode_response`; `RESPOND PREFIX=camrec MSG=start`
   appears as `camrec start`.
 - After a Klipper restart, `notify_klippy_ready` → re-subscribe.
+- `print_stats.filament_used` is 0 until the first extrusion (on this printer START_PRINT's
+  prime line, after heating/homing/meshing). Auto recordings wait for it (`CR_START_AT`).
+- `print_stats.info.current_layer` is null: the slicer doesn't emit `SET_PRINT_STATS_INFO`.
 
 ## Build phases
 

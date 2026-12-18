@@ -19,6 +19,16 @@ from .moonraker import Watcher
 from .recorder import Conflict, Recorder
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+# The health check runs every minute: keep its requests out of the log
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
+class _NoHealth(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return "/health" not in record.getMessage()
+
+
+logging.getLogger("uvicorn.access").addFilter(_NoHealth())
 
 HERE = Path(__file__).parent
 settings = config.load()
@@ -33,7 +43,9 @@ def make_segment(path: str) -> ffmpeg.Segment:
 async def lifespan(app: FastAPI):
     os.makedirs(settings.data_dir, exist_ok=True)
     db = DB(settings.db_path)
-    recorder = Recorder(db, settings.recordings_dir, settings.thumbs_dir, make_segment)
+    recorder = Recorder(
+        db, settings.recordings_dir, settings.thumbs_dir, make_segment, start_at=settings.start_at
+    )
     watcher = Watcher(settings.moonraker_url, recorder.on_print_state)
     app.state.db, app.state.recorder, app.state.watcher = db, recorder, watcher
     task = None

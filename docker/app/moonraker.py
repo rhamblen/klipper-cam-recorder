@@ -19,8 +19,9 @@ import websockets
 
 log = logging.getLogger(__name__)
 
-OnState = Callable[[str | None, str | None], Awaitable[None]]
-SUBSCRIBE_OBJECTS = {"print_stats": ["state", "filename"]}
+OnState = Callable[[str | None, str | None, bool], Awaitable[None]]
+# filament_used stays 0 until the first extrusion (heating, homing and meshing come first)
+SUBSCRIBE_OBJECTS = {"print_stats": ["state", "filename", "filament_used"]}
 RESUBSCRIBE_DELAY_S = 5.0
 BACKOFF_S = (2, 5, 10, 30)
 
@@ -38,13 +39,20 @@ class PrintStats:
     def __init__(self) -> None:
         self.data: dict = {}
 
+    def _key(self) -> tuple:
+        return (self.data.get("state"), self.data.get("filename"), self.extruded)
+
     def merge(self, update: dict | None) -> bool:
-        """Apply an update; True if state or filename changed."""
+        """Apply an update; True if state, filename or "has extruded" changed."""
         if not update:
             return False
-        before = (self.data.get("state"), self.data.get("filename"))
+        before = self._key()
         self.data.update(update)
-        return (self.data.get("state"), self.data.get("filename")) != before
+        return self._key() != before
+
+    @property
+    def extruded(self) -> bool:
+        return (self.data.get("filament_used") or 0) > 0
 
     @property
     def state(self) -> str | None:
@@ -145,5 +153,6 @@ class Watcher:
 
         if changed:
             self.last_event_at = time.time()
-            log.info("print_stats: %s %s", self.stats.state, self.stats.filename or "")
-            await self.on_state(self.stats.state, self.stats.filename)
+            log.info("print_stats: %s %s%s", self.stats.state, self.stats.filename or "",
+                     " (extruding)" if self.stats.extruded else "")
+            await self.on_state(self.stats.state, self.stats.filename, self.stats.extruded)
