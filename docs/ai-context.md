@@ -49,7 +49,7 @@ a library. Owner: rhamblen. Public repo.
 
 | Phase | Status | Log |
 |---|---|---|
-| 0 Repo, CI, deploy | ◐ | — |
+| 0 Repo, CI, deploy | ☑ | [phase-0](phases/phase-0-repo-ci-deploy.md) |
 | 1 Recorder | ☐ | — |
 | 2 Web page | ☐ | — |
 | 3 Klipper control | ☐ | — |
@@ -61,4 +61,7 @@ a library. Owner: rhamblen. Public repo.
   is dropped by Docker Engine ≥ 25 when an IP is pinned.
 - Compose Manager: don't run `docker compose` from a shell in the stack folder; `name:` is
   pinned anyway.
-- The GHCR package must be public, or the server must `docker login ghcr.io`.
+- The GHCR package must be public, or the server must `docker login ghcr.io` (it is public).
+- Blank `.env` values reach the app as empty strings: `config._env` treats blank as unset.
+- Compose Manager folder mode: stack is `compose.yaml` + `.env` in the appdata folder; the
+  UI edits them separately. MAC scheme `02:<server>:<GPU count>:<ASCII name>`, CPU-only → `00`.

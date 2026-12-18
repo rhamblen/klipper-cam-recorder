@@ -4,7 +4,7 @@
 
 | Phase | Version | Status |
 |---|---|---|
-| 0 · Repo, CI, deploy | — | ◐ in progress |
+| 0 · Repo, CI, deploy | — | ☑ done 2026-12-18 ([log](phases/phase-0-repo-ci-deploy.md)) |
 | 1 · Recorder | 0.1.0 | ☐ |
 | 2 · Web page | 0.2.0 | ☐ |
 | 3 · Klipper control | 0.3.0 | ☐ |
@@ -78,7 +78,7 @@
 
 | Decision | Default | Decide by |
 |---|---|---|
-| br0 static IP and MAC for the container | user picks a free IP in the server block | Phase 0 deploy |
+| ~~br0 static IP and MAC~~ | Decided: UR3 app block, MAC per the `02:<server>:<GPUs>:<name>` scheme (values in the server's `.env`) | done |
 | Record during a pause? | No — cut it (ADR 0003) | Phase 1 |
 | Frame rate | the camera's native rate, no resample | Phase 1, after measuring |
 | Keep segments after joining? | No | Phase 1 |

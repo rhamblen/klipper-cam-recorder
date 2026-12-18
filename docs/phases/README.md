@@ -11,4 +11,4 @@ Each log covers:
 - **Decisions and surprises** — what the plan got wrong; link any new ADR.
 - **Verification** — what was checked, how, and the result.
 
-Nothing here yet: Phase 0 is in progress.
+- [Phase 0 — Repo, CI and deployment](phase-0-repo-ci-deploy.md)
