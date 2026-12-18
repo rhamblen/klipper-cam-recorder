@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import time
 from typing import Awaitable, Callable
 
@@ -20,6 +21,15 @@ import websockets
 log = logging.getLogger(__name__)
 
 OnState = Callable[[str | None, str | None, bool], Awaitable[None]]
+OnCommand = Callable[[str], Awaitable[None]]
+# The CAMREC macro runs `RESPOND PREFIX=camrec MSG=<action>`, which reaches every websocket
+# client as the console line "camrec <action>" (ADR 0004)
+CAMREC_LINE = re.compile(r"^\s*(?://\s*|echo:\s*)?camrec:?\s+([a-z]+)\s*$", re.IGNORECASE)
+
+
+def parse_camrec(line: str) -> str | None:
+    m = CAMREC_LINE.match(line or "")
+    return m.group(1).lower() if m else None
 # filament_used stays 0 until the first extrusion (heating, homing and meshing come first)
 SUBSCRIBE_OBJECTS = {"print_stats": ["state", "filename", "filament_used"]}
 RESUBSCRIBE_DELAY_S = 5.0
@@ -64,9 +74,10 @@ class PrintStats:
 
 
 class Watcher:
-    def __init__(self, moonraker_url: str, on_state: OnState):
+    def __init__(self, moonraker_url: str, on_state: OnState, on_command: OnCommand | None = None):
         self.url = ws_url(moonraker_url)
         self.on_state = on_state
+        self.on_command = on_command
         self.connected = False
         self.klippy_ready = False
         self.last_event_at: float | None = None
@@ -146,6 +157,12 @@ class Watcher:
         if method == "notify_status_update":
             params = msg.get("params") or [{}]
             changed = self.stats.merge((params[0] or {}).get("print_stats"))
+        elif method == "notify_gcode_response" and self.on_command:
+            for line in msg.get("params") or []:
+                action = parse_camrec(line if isinstance(line, str) else "")
+                if action:
+                    log.info("console command: camrec %s", action)
+                    await self.on_command(action)
         elif method == "notify_klippy_ready":
             await self._subscribe(ws)
         elif method in ("notify_klippy_shutdown", "notify_klippy_disconnected"):

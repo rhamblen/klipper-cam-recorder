@@ -345,3 +345,18 @@ def test_display_title_strips_the_slicer_suffix():
     assert display_title("big_part_1h23m_0.28mm_215C_PETG_ENDER3") == "big part"
     assert display_title("Manual 2026-12-18 15:53") == "Manual 2026-12-18 15:53"
     assert display_title("plain") == "plain"
+
+
+def test_klipper_commands_are_remembered_including_refusals(tmp_path):
+    async def scenario():
+        rec, _, segs = make(tmp_path)
+        await rec.klipper_command("pause")  # nothing recording: refused, not raised
+        c = rec.status()["last_command"]
+        assert c["action"] == "pause" and c["source"] == "klipper" and c["error"]
+        await rec.klipper_command("start")
+        c = rec.status()["last_command"]
+        assert c["error"] is None and rec.status()["state"] == "recording" and len(segs) == 1
+        assert await rec.command("stop", "web") is None
+        assert rec.status()["last_command"]["source"] == "web"
+
+    run(scenario())

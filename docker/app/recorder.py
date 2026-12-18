@@ -131,6 +131,7 @@ class Recorder:
         self.printer_state: str | None = None
         self.printer_file: str | None = None
         self.last_error: str | None = None
+        self.last_command: dict | None = None  # the latest manual command, from either source
         self.finalising: set[asyncio.Task] = set()
         self._tasks: set[asyncio.Task] = set()
         self._lock = asyncio.Lock()
@@ -199,6 +200,23 @@ class Recorder:
                 self.suppressed = False
                 if s and s.print_linked:
                     await self._stop("interrupted" if state == "standby" else state)
+
+    async def command(self, action: str, source: str) -> str | None:
+        """A manual command from `source` (web, klipper); returns an error, or None if done.
+
+        Remembered for the Live page, so a refused CAMREC from the console is visible there.
+        """
+        error = None
+        try:
+            await self.manual(action)
+        except Conflict as e:
+            error = str(e)
+            log.info("%s command %s refused: %s", source, action, error)
+        self.last_command = {"action": action, "source": source, "error": error, "at": time.time()}
+        return error
+
+    async def klipper_command(self, action: str) -> None:
+        await self.command(action, "klipper")
 
     async def manual(self, action: str) -> None:
         async with self._lock:
@@ -443,4 +461,5 @@ class Recorder:
             "start_at": self.start_at,
             "finalising": len(self.finalising),
             "last_error": self.last_error,
+            "last_command": self.last_command,
         }

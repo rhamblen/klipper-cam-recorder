@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from . import __version__, config, ffmpeg, health, library
 from .db import DB
 from .moonraker import Watcher
-from .recorder import Conflict, Recorder, display_title
+from .recorder import Recorder, display_title
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 # The health check runs every minute: keep its requests out of the log
@@ -64,7 +64,7 @@ async def lifespan(app: FastAPI):
         db, settings.recordings_dir, settings.thumbs_dir, make_segment,
         start_at=settings.start_at, on_ready=lambda: run_retention(db),
     )
-    watcher = Watcher(settings.moonraker_url, recorder.on_print_state)
+    watcher = Watcher(settings.moonraker_url, recorder.on_print_state, recorder.klipper_command)
     app.state.db, app.state.recorder, app.state.watcher = db, recorder, watcher
     tasks = []
     if settings.autostart:
@@ -179,10 +179,9 @@ async def api_status(request: Request) -> dict:
 async def api_record(action: str, request: Request) -> dict:
     if action not in ("start", "pause", "resume", "stop"):
         raise HTTPException(404, "action must be start, pause, resume or stop")
-    try:
-        await request.app.state.recorder.manual(action)
-    except Conflict as e:
-        raise HTTPException(409, str(e)) from e
+    error = await request.app.state.recorder.command(action, "web")
+    if error:
+        raise HTTPException(409, error)
     return request.app.state.recorder.status()
 
 

@@ -49,6 +49,11 @@ All notable changes to this project are documented here. The format follows
     `PUT /api/settings/retention`; video is served inline for playback and as an attachment
     with `?download=1`.
   - Database: `settings` table and a `keep` column, added to an existing database on start.
+- **Phase 3 — Klipper control.** `klipper/camrec.cfg`: `CAMREC ACTION=START|PAUSE|RESUME|STOP`
+  plus one-click `CAMREC_START`/`_PAUSE`/`_RESUME`/`_STOP` (Mainsail macro buttons). The macro
+  prints `camrec <action>` with `RESPOND`; the recorder picks it up from Moonraker's
+  `notify_gcode_response` and applies the same rules as the Live page buttons. The Live page
+  shows the last command, where it came from, and whether it was refused.
 - Tests for the state machine, the Moonraker messages and real ffmpeg (a fake MJPEG camera
   over HTTP: two segments joined, and a lost stream). CI installs ffmpeg to run them.
 

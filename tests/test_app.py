@@ -139,3 +139,17 @@ def test_display_filters():
     assert fmt_duration(79.4) == "1:19" and fmt_duration(3725) == "1:02:05"
     assert fmt_duration(None) == "—"
     assert fmt_size(55528078) == "53.0 MB" and fmt_size(2 * 1024 ** 3) == "2.0 GB"
+
+
+def test_camrec_cfg_is_valid_klipper_config():
+    """The shipped macro file parses as Klipper's configparser would read it."""
+    import configparser
+
+    path = os.path.join(os.path.dirname(__file__), "..", "klipper", "camrec.cfg")
+    cp = configparser.RawConfigParser(strict=True, inline_comment_prefixes=("#", ";"))
+    cp.read(path, encoding="utf-8")
+    assert set(cp.sections()) == {
+        "gcode_macro CAMREC", "gcode_macro CAMREC_START", "gcode_macro CAMREC_PAUSE",
+        "gcode_macro CAMREC_RESUME", "gcode_macro CAMREC_STOP",
+    }
+    assert "RESPOND PREFIX=camrec MSG={action}" in cp.get("gcode_macro CAMREC", "gcode")

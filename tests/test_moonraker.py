@@ -91,3 +91,35 @@ def test_subscribe_error_when_klippy_not_ready_does_not_reach_recorder():
         assert calls == [] and not w.klippy_ready
 
     asyncio.run(scenario())
+
+
+def test_parse_camrec_console_lines():
+    from app.moonraker import parse_camrec
+
+    assert parse_camrec("camrec start") == "start"
+    assert parse_camrec("camrec STOP") == "stop"
+    assert parse_camrec("// camrec pause") == "pause"
+    assert parse_camrec("echo: camrec resume") == "resume"
+    assert parse_camrec("camrec: start") == "start"
+    for other in ("echo: hello", "camrecorder start", "CAMREC ACTION=START", "", "camrec"):
+        assert parse_camrec(other) is None, other
+
+
+def test_console_command_reaches_the_recorder():
+    async def scenario():
+        commands = []
+
+        async def on_state(*a):
+            pass
+
+        async def on_command(action):
+            commands.append(action)
+
+        w = Watcher("http://printer", on_state, on_command)
+        ws = FakeWS()
+        for line in ("camrec start", "echo: something else", "camrec pause"):
+            await w.handle(ws, json.dumps({"jsonrpc": "2.0", "method": "notify_gcode_response",
+                                           "params": [line]}))
+        assert commands == ["start", "pause"]
+
+    asyncio.run(scenario())

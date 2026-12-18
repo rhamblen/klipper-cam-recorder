@@ -62,6 +62,11 @@ function renderStatus(d) {
   $("f-startat").textContent =
     r.start_at === "job" ? "when the job starts" : "at the first extrusion";
   $("f-error").textContent = r.last_error || "none";
+  const c = r.last_command;
+  $("f-command").textContent = c
+    ? `${c.action} from ${c.source === "klipper" ? "Klipper (CAMREC)" : "this page"} at ` +
+      new Date(c.at * 1000).toLocaleTimeString() + (c.error ? ` — refused: ${c.error}` : "")
+    : "—";
 
   const notes = [];
   if (s && s.paused_by === "manual") notes.push("Paused by hand: it stays paused until you resume.");
