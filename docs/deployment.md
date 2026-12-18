@@ -12,9 +12,12 @@ server. Why: [ADR 0002](decisions/0002-ci-built-images-compose-deploy.md).
 
    ```bash
    mkdir -p /mnt/user/appdata/klipper-cam-recorder/config
-   mkdir -p /mnt/user/3dprint/recordings
-   chown -R 99:100 /mnt/user/appdata/klipper-cam-recorder /mnt/user/3dprint/recordings
+   mkdir -p /mnt/user/data-and-backups/3dprint-recordings
+   chown -R 99:100 /mnt/user/appdata/klipper-cam-recorder /mnt/user/data-and-backups/3dprint-recordings
    ```
+
+   Put recordings inside an existing share. A new top-level folder under `/mnt/user`
+   becomes a new, unconfigured Unraid share.
 
 3. **Add the stack** in Compose Manager (Docker tab → Add New Stack), named
    `klipper-cam-recorder`, with its folder set to `/mnt/user/appdata/klipper-cam-recorder`.
