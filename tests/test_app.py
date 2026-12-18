@@ -35,5 +35,17 @@ def test_live_page_renders_stream_and_version():
     assert f"v{__version__}" in r.text
 
 
+def test_blank_camera_urls_fall_back_to_defaults(monkeypatch):
+    # compose passes `STREAM_URL=` from .env as an empty string, not as unset
+    from app import config
+
+    monkeypatch.setenv("MOONRAKER_URL", "http://printer.example/")
+    monkeypatch.setenv("STREAM_URL", "")
+    monkeypatch.setenv("SNAPSHOT_URL", "  ")
+    s = config.load()
+    assert s.stream_url == "http://printer.example/webcam2/?action=stream"
+    assert s.snapshot_url == "http://printer.example/webcam2/?action=snapshot"
+
+
 def test_static_css_served():
     assert client.get("/static/styles.css").status_code == 200

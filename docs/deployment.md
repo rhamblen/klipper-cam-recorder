@@ -18,8 +18,14 @@ server. Why: [ADR 0002](decisions/0002-ci-built-images-compose-deploy.md).
 
 3. **Add the stack** in Compose Manager (Docker tab → Add New Stack), named
    `klipper-cam-recorder`, with its folder set to `/mnt/user/appdata/klipper-cam-recorder`.
-   Paste [`docker-compose.yml`](../deploy/docker-compose.yml) as the compose file and a
-   `.env` made from [`.env.example`](../deploy/.env.example). Set at least:
+   Compose Manager saves the stack as `compose.yaml` + `.env` in that folder.
+   - **Edit Stack → Compose File:** paste the whole of
+     [`docker-compose.yml`](../deploy/docker-compose.yml), replacing the blank `services:`.
+   - **Edit Stack → Env File:** paste a `.env` made from
+     [`.env.example`](../deploy/.env.example). Don't mix the two up: env lines in the
+     compose file fail with "top-level object must be a mapping".
+
+   Set at least:
    - `MOONRAKER_URL` — the printer's address
    - `RECORDINGS_DIR` — where recordings go
    - `CR_IP` / `CR_MAC` — a free static IP and a fixed locally-administered MAC

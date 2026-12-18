@@ -7,7 +7,8 @@ from dataclasses import dataclass
 
 
 def _env(name: str, default: str = "") -> str:
-    return os.environ.get(name, default).strip()
+    # Blank counts as unset: compose passes `STREAM_URL=` from .env as an empty string
+    return os.environ.get(name, "").strip() or default
 
 
 @dataclass(frozen=True)
