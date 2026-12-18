@@ -29,7 +29,7 @@ a library. Owner: rhamblen. Public repo.
 |---|---|
 | App code | `docker/app/` (FastAPI). Entry `app.main:app`, port 8080. `moonraker.py` watcher → `recorder.py` state machine → `ffmpeg.py`; `db.py` SQLite |
 | API | `GET /api/status`, `POST /api/record/{start,pause,resume,stop}`, `GET /api/recordings`, `GET /recordings/{id}/video`, `/thumb` |
-| Files | segments `/recordings/.work/<id>/seg-NNN.mkv` → `/recordings/YYYY-MM-DD_HHMM_<name>.mp4`; db `/config/recordings.db`; thumbs `/config/thumbs/<id>.jpg` |
+| Files | segments `/recordings/.work/<id>/seg-NNN.mkv` → `/recordings/3dprint-YYMMDD-HHMM.mp4` (start time; `-2` if taken); db `/config/recordings.db`; thumbs `/config/thumbs/<id>.jpg` |
 | Version | `docker/app/__init__.py` `__version__` (footer); `tests/test_version.py` checks CHANGELOG |
 | Settings | env vars, read in `docker/app/config.py`: `MOONRAKER_URL`, `STREAM_URL`, `SNAPSHOT_URL`, `CR_DATA_DIR` (/config), `CR_RECORDINGS_DIR` (/recordings), `APP_BUILD` |
 | Image | `ghcr.io/rhamblen/klipper-cam-recorder` (`:latest`, `:sha-xxxxxxx`, `:X.Y.Z`) |

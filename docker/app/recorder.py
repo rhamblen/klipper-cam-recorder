@@ -340,8 +340,11 @@ class Recorder:
     # ---------------------------------------------------------------- finalise
 
     def _video_path(self, row: dict) -> str:
-        stamp = time.strftime("%Y-%m-%d_%H%M", time.localtime(row["started_at"]))
-        base = os.path.join(self.recordings_dir, f"{stamp}_{safe_name(row['title'])}")
+        # 3dprint-YYMMDD-HHMM from the START time: it matches the print's start in
+        # Mainsail's history, sorts in print order and isn't moved by a long pause.
+        # The G-code name lives in the library, not the file name.
+        stamp = time.strftime("%y%m%d-%H%M", time.localtime(row["started_at"]))
+        base = os.path.join(self.recordings_dir, f"3dprint-{stamp}")
         path, n = base + ".mp4", 2
         while os.path.exists(path):
             path, n = f"{base}-{n}.mp4", n + 1

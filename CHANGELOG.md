@@ -14,7 +14,8 @@ All notable changes to this project are documented here. The format follows
   - Recorder state machine (`app/recorder.py`): a print starting records, a printer pause
     pauses, complete/cancelled/error ends it. Each run of recording is one MKV segment;
     when the print ends they are joined losslessly into one MP4 (`+faststart`) named
-    `YYYY-MM-DD_HHMM_<gcode name>.mp4`, with a thumbnail.
+    `3dprint-YYMMDD-HHMM.mp4` from the print's start time, with a thumbnail. The G-code
+    name is kept in the library.
   - Manual control: `POST /api/record/{start|pause|resume|stop}`. A manual pause holds
     through printer pauses; a manual stop holds for the rest of the print; a manual
     recording started while idle is taken over by the next print.

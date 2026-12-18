@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import re
 import types
 
 import pytest
@@ -102,9 +103,24 @@ def test_print_with_pause_gives_one_video_from_two_segments(tmp_path):
         assert row["outcome"] == "complete"
         assert row["segments"] == 2
         assert row["title"] == "benchy"
-        assert row["video_path"].endswith("_benchy.mp4")
+        name = os.path.basename(row["video_path"])
+        assert re.fullmatch(r"3dprint-\d{6}-\d{4}\.mp4", name), name
         assert os.path.isfile(row["video_path"])
         assert not os.path.exists(os.path.join(str(tmp_path / "rec"), ".work", str(row["id"])))
+
+    run(scenario())
+
+
+def test_two_prints_in_the_same_minute_get_distinct_files(tmp_path):
+    async def scenario():
+        rec, db, _ = make(tmp_path)
+        for name in ("a.gcode", "b.gcode"):
+            await rec.on_print_state("printing", name)
+            await rec.on_print_state("cancelled", name)
+            await settle(rec)
+        paths = sorted(os.path.basename(r["video_path"]) for r in db.list())
+        first = next(p for p in paths if not p.endswith("-2.mp4"))
+        assert set(paths) == {first, first.replace(".mp4", "-2.mp4")}, paths
 
     run(scenario())
 
