@@ -1,0 +1,60 @@
+# DEPLOY STACK — the only files the server needs are this and .env (ADR 0002).
+#
+# The image is built and published by GitHub Actions, so deploying is "pull + Compose Up"
+# with no application source on the server.
+#
+# Install once — this file and .env live with the database, in ONE folder:
+#
+#   /mnt/user/appdata/klipper-cam-recorder/
+#   |-- docker-compose.yml   <- this file
+#   |-- .env                 <- from .env.example
+#   `-- config/              <- bind-mounted to /config (database, from Phase 1)
+#
+#   1. Copy this file + .env into that folder.
+#   2. Compose Manager -> Compose Up. Don't run `docker compose` from a shell there:
+#      the CLI derives the project name from the folder (the `name:` below pins it anyway).
+#
+# Update from then on: Compose Manager -> "Update Stack" (pull + recreate).
+#
+# Pinning: :latest tracks main. To pin a release, set IMAGE_TAG to a version (e.g. 0.1.0).
+# The web page footer shows the running version and commit.
+#
+# Networking: br0 (Unraid's macvlan), with its own static IP and fixed MAC, so it shows as
+# one named client in UniFi and is reachable at http://<CR_IP>:8080. MAC on the endpoint,
+# next to the IP: the service-level mac_address is dropped by Docker Engine >= 25 when an
+# ipv4_address is pinned (needs Compose >= 2.27; see comfyui-mcp stack notes).
+#
+# NOTE: the GHCR package must be public, or Unraid needs `docker login ghcr.io` first.
+
+name: klipper-cam-recorder
+
+services:
+  klipper-cam-recorder:
+    image: ghcr.io/${GHCR_OWNER:-rhamblen}/klipper-cam-recorder:${IMAGE_TAG:-latest}
+    container_name: klipper-cam-recorder
+    user: "${PUID:-99}:${PGID:-100}"
+    environment:
+      MOONRAKER_URL: ${MOONRAKER_URL:?set MOONRAKER_URL in .env}
+      # Blank = <MOONRAKER_URL>/webcam2/?action=stream and ?action=snapshot
+      STREAM_URL: ${STREAM_URL:-}
+      SNAPSHOT_URL: ${SNAPSHOT_URL:-}
+      TZ: ${TZ:-Europe/London}
+    volumes:
+      - ${CONFIG_DIR:-/mnt/user/appdata/klipper-cam-recorder/config}:/config
+      - ${RECORDINGS_DIR:?set RECORDINGS_DIR in .env}:/recordings
+    networks:
+      br0:
+        ipv4_address: ${CR_IP:?set CR_IP in .env}
+        mac_address: ${CR_MAC:?set CR_MAC in .env}
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  br0:
+    external: true

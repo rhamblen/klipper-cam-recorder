@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Live · Klipper cam recorder{% endblock %}
+{% block content %}
+<h1>Live</h1>
+<p class="muted">Phase 0 — the recorder isn't built yet. This page shows the camera so the deployment can be checked.</p>
+
+<div class="card live">
+  {# The browser pulls the stream straight from the printer's ustreamer #}
+  <img src="{{ stream_url }}" alt="Camera stream" class="stream"
+       onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'placeholder',textContent:'Camera stream unavailable — check STREAM_URL and /health.'}))">
+</div>
+
+<div class="card">
+  <div class="controls">
+    <button disabled>● Start</button>
+    <button disabled>❚❚ Pause</button>
+    <button disabled>■ Stop</button>
+    <span class="muted">Controls arrive in Phase 2.</span>
+  </div>
+</div>
+{% endblock %}

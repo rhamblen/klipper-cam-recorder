@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Klipper cam recorder{% endblock %}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🎥 Klipper&nbsp;cam&nbsp;recorder</div>
+    <nav>
+      <a href="/" class="{{ 'on' if active == 'live' }}">Live</a>
+      {# Library and Settings arrive in Phase 2 #}
+      <span class="nav-soon" title="Phase 2">Library</span>
+      <span class="nav-soon" title="Phase 2">Settings</span>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">
+    <a href="/health" class="muted">health</a>
+    {# Identifies the running build: "-dev" means unreleased work on top of the last tag #}
+    <span class="muted" title="Running build — matches the GitHub release tag when released">v{{ app_version }}{% if app_build %} ({{ app_build }}){% endif %}</span>
+  </footer>
+</body>
+</html>

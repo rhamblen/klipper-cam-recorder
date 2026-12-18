@@ -1,0 +1,17 @@
+# Secrets and real addresses
+.env
+!.env.example
+deploy/.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Runtime state (never commit recordings or the database)
+config/
+recordings/
+*.db
+*.mp4
+*.mkv
