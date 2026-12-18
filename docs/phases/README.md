@@ -13,3 +13,4 @@ Each log covers:
 
 - [Phase 0 — Repo, CI and deployment](phase-0-repo-ci-deploy.md)
 - [Phase 1 — Recorder](phase-1-recorder.md)
+- [Phase 2 — Web page](phase-2-web-page.md)

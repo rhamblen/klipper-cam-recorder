@@ -58,7 +58,7 @@ a library. Owner: rhamblen. Public repo.
 |---|---|---|
 | 0 Repo, CI, deploy | ☑ | [phase-0](phases/phase-0-repo-ci-deploy.md) |
 | 1 Recorder | ☑ | [phase-1](phases/phase-1-recorder.md) |
-| 2 Web page | ◐ | — |
+| 2 Web page | ☑ | [phase-2](phases/phase-2-web-page.md) |
 | 3 Klipper control | ☐ | — |
 | 4 Extras | ☐ | — |
 
