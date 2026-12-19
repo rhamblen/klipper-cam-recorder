@@ -7,7 +7,7 @@
 | 0 · Repo, CI, deploy | — | ☑ done 2026-12-18 ([log](phases/phase-0-repo-ci-deploy.md)) |
 | 1 · Recorder | 0.1.0 | ☑ done 2026-12-18 ([log](phases/phase-1-recorder.md)) |
 | 2 · Web page | 0.2.0 | ☑ done 2026-12-18 ([log](phases/phase-2-web-page.md)) |
-| 3 · Klipper control | 0.3.0 | ☐ |
+| 3 · Klipper control | 0.3.0 | ☑ done 2026-12-19 ([log](phases/phase-3-klipper-control.md)) |
 | 4 · Optional extras | 0.4.0+ | ☐ |
 
 ☐ not started · ◐ in progress · ☑ done
